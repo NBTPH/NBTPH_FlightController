@@ -1,0 +1,596 @@
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"pid.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.global	__aeabi_f2d
+  20              		.global	__aeabi_ddiv
+  21              		.global	__aeabi_dmul
+  22              		.global	__aeabi_d2f
+  23              		.section	.text.GP_PID_with_clamps,"ax",%progbits
+  24              		.align	1
+  25              		.global	GP_PID_with_clamps
+  26              		.syntax unified
+  27              		.thumb
+  28              		.thumb_func
+  30              	GP_PID_with_clamps:
+  31              	.LVL0:
+  32              	.LFB137:
+  33              		.file 1 "Core/Src/pid.c"
+   1:Core/Src/pid.c **** #include "pid.h"
+   2:Core/Src/pid.c **** #include "mpu6050.h"
+   3:Core/Src/pid.c **** 
+   4:Core/Src/pid.c **** PID_Instance Pitch_PID;
+   5:Core/Src/pid.c **** extern float MPU6050_timestep;
+   6:Core/Src/pid.c **** extern Struct_Attitude Attitude_AHRS;
+   7:Core/Src/pid.c **** float PID_Output_Normalized[3]; //roll pitch yaw values normalized to -1 to 1
+   8:Core/Src/pid.c **** float prev_pitch_rate;
+   9:Core/Src/pid.c **** 
+  10:Core/Src/pid.c **** float GP_PID_with_clamps(float desired, float current, float timestep, float P_gain, float I_gain, 
+  34              		.loc 1 10 204 view -0
+  35              		.cfi_startproc
+  36              		@ args = 0, pretend = 0, frame = 0
+  37              		@ frame_needed = 0, uses_anonymous_args = 0
+  38              		.loc 1 10 204 is_stmt 0 view .LVU1
+  39 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+  40              	.LCFI0:
+  41              		.cfi_def_cfa_offset 24
+  42              		.cfi_offset 3, -24
+  43              		.cfi_offset 4, -20
+  44              		.cfi_offset 5, -16
+  45              		.cfi_offset 6, -12
+  46              		.cfi_offset 7, -8
+  47              		.cfi_offset 14, -4
+  48 0002 2DED068B 		vpush.64	{d8, d9, d10}
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s 			page 2
+
+
+  49              	.LCFI1:
+  50              		.cfi_def_cfa_offset 48
+  51              		.cfi_offset 80, -48
+  52              		.cfi_offset 81, -44
+  53              		.cfi_offset 82, -40
+  54              		.cfi_offset 83, -36
+  55              		.cfi_offset 84, -32
+  56              		.cfi_offset 85, -28
+  57 0006 F0EE629A 		vmov.f32	s19, s5
+  58 000a 0446     		mov	r4, r0
+  59 000c 0D46     		mov	r5, r1
+  11:Core/Src/pid.c ****     I_error_gate = fabsf(I_error_gate); //convert all to absolute for better comparion
+  60              		.loc 1 11 5 is_stmt 1 view .LVU2
+  61              		.loc 1 11 18 is_stmt 0 view .LVU3
+  62 000e B0EEC33A 		vabs.f32	s6, s6
+  63              	.LVL1:
+  12:Core/Src/pid.c ****     I_limiter = fabsf(I_limiter);
+  64              		.loc 1 12 5 is_stmt 1 view .LVU4
+  65              		.loc 1 12 15 is_stmt 0 view .LVU5
+  66 0012 F0EEE33A 		vabs.f32	s7, s7
+  67              	.LVL2:
+  13:Core/Src/pid.c ****     PID_limiter = fabsf(PID_limiter);
+  68              		.loc 1 13 5 is_stmt 1 view .LVU6
+  69              		.loc 1 13 17 is_stmt 0 view .LVU7
+  70 0016 B0EEC49A 		vabs.f32	s18, s8
+  71              	.LVL3:
+  14:Core/Src/pid.c **** 
+  15:Core/Src/pid.c ****     float error = desired - current;
+  72              		.loc 1 15 5 is_stmt 1 view .LVU8
+  73              		.loc 1 15 11 is_stmt 0 view .LVU9
+  74 001a 70EE608A 		vsub.f32	s17, s0, s1
+  75              	.LVL4:
+  16:Core/Src/pid.c **** 
+  17:Core/Src/pid.c ****     float Proportional = error * P_gain;
+  76              		.loc 1 17 5 is_stmt 1 view .LVU10
+  77              		.loc 1 17 11 is_stmt 0 view .LVU11
+  78 001e 28EEA1AA 		vmul.f32	s20, s17, s3
+  79              	.LVL5:
+  18:Core/Src/pid.c **** 
+  19:Core/Src/pid.c ****     float Integral = *I_accum;
+  80              		.loc 1 19 5 is_stmt 1 view .LVU12
+  81              		.loc 1 19 11 is_stmt 0 view .LVU13
+  82 0022 91ED008A 		vldr.32	s16, [r1]
+  83              	.LVL6:
+  20:Core/Src/pid.c ****     if (fabsf(error) <= I_error_gate) {//if error within limit, accumulate it
+  84              		.loc 1 20 5 is_stmt 1 view .LVU14
+  85              		.loc 1 20 9 is_stmt 0 view .LVU15
+  86 0026 F0EEE87A 		vabs.f32	s15, s17
+  87              		.loc 1 20 8 view .LVU16
+  88 002a F4EEC37A 		vcmpe.f32	s15, s6
+  89 002e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  90 0032 05D8     		bhi	.L2
+  21:Core/Src/pid.c ****         Integral += error * timestep * I_gain;
+  91              		.loc 1 21 9 is_stmt 1 view .LVU17
+  92              		.loc 1 21 27 is_stmt 0 view .LVU18
+  93 0034 68EE817A 		vmul.f32	s15, s17, s2
+  94              		.loc 1 21 38 view .LVU19
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s 			page 3
+
+
+  95 0038 27EE822A 		vmul.f32	s4, s15, s4
+  96              	.LVL7:
+  97              		.loc 1 21 18 view .LVU20
+  98 003c 38EE028A 		vadd.f32	s16, s16, s4
+  99              	.LVL8:
+ 100              	.L2:
+  22:Core/Src/pid.c ****     }
+  23:Core/Src/pid.c ****     if(fabsf(Integral) > I_limiter){//if too much accumulated, clamp at I limiter
+ 101              		.loc 1 23 5 is_stmt 1 view .LVU21
+ 102              		.loc 1 23 8 is_stmt 0 view .LVU22
+ 103 0040 F0EEC87A 		vabs.f32	s15, s16
+ 104              		.loc 1 23 7 view .LVU23
+ 105 0044 F4EEE37A 		vcmpe.f32	s15, s7
+ 106 0048 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 107 004c 06DD     		ble	.L4
+  24:Core/Src/pid.c ****         Integral = (Integral > 0) ? I_limiter : -I_limiter;
+ 108              		.loc 1 24 9 is_stmt 1 view .LVU24
+ 109              		.loc 1 24 47 is_stmt 0 view .LVU25
+ 110 004e B5EEC08A 		vcmpe.f32	s16, #0
+ 111 0052 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 112 0056 27DD     		ble	.L15
+ 113 0058 B0EE638A 		vmov.f32	s16, s7
+ 114              	.LVL9:
+ 115              	.L4:
+  25:Core/Src/pid.c ****     }
+  26:Core/Src/pid.c **** 
+  27:Core/Src/pid.c ****     float Derivative = ((error - *prev_error) / timestep) * D_gain; //speed of error
+ 116              		.loc 1 27 5 is_stmt 1 view .LVU26
+ 117              		.loc 1 27 34 is_stmt 0 view .LVU27
+ 118 005c D4ED007A 		vldr.32	s15, [r4]
+ 119              		.loc 1 27 32 view .LVU28
+ 120 0060 78EEE77A 		vsub.f32	s15, s17, s15
+ 121              		.loc 1 27 47 view .LVU29
+ 122 0064 87EE810A 		vdiv.f32	s0, s15, s2
+ 123              	.LVL10:
+ 124              		.loc 1 27 11 view .LVU30
+ 125 0068 20EE290A 		vmul.f32	s0, s0, s19
+ 126              	.LVL11:
+  28:Core/Src/pid.c **** 
+  29:Core/Src/pid.c ****     if(isnanf(Derivative) != 0){
+ 127              		.loc 1 29 5 is_stmt 1 view .LVU31
+ 128              		.loc 1 29 7 is_stmt 0 view .LVU32
+ 129 006c B4EE400A 		vcmp.f32	s0, s0
+ 130 0070 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 131 0074 1BD6     		bvs	.L16
+ 132              	.LVL12:
+ 133              	.L6:
+  30:Core/Src/pid.c ****         Derivative = ((error - *prev_error) / 0.001) * D_gain;
+  31:Core/Src/pid.c ****     }
+  32:Core/Src/pid.c **** 
+  33:Core/Src/pid.c ****     *I_accum = Integral; //update
+ 134              		.loc 1 33 5 is_stmt 1 view .LVU33
+ 135              		.loc 1 33 14 is_stmt 0 view .LVU34
+ 136 0076 85ED008A 		vstr.32	s16, [r5]
+  34:Core/Src/pid.c ****     *prev_error = error;
+ 137              		.loc 1 34 5 is_stmt 1 view .LVU35
+ 138              		.loc 1 34 17 is_stmt 0 view .LVU36
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s 			page 4
+
+
+ 139 007a C4ED008A 		vstr.32	s17, [r4]
+  35:Core/Src/pid.c **** 
+  36:Core/Src/pid.c ****     float PID = Proportional + Integral + Derivative;
+ 140              		.loc 1 36 5 is_stmt 1 view .LVU37
+ 141              		.loc 1 36 30 is_stmt 0 view .LVU38
+ 142 007e 38EE0A8A 		vadd.f32	s16, s16, s20
+ 143              	.LVL13:
+ 144              		.loc 1 36 11 view .LVU39
+ 145 0082 38EE000A 		vadd.f32	s0, s16, s0
+ 146              	.LVL14:
+  37:Core/Src/pid.c ****     
+  38:Core/Src/pid.c ****     if(fabsf(PID) > PID_limiter){ //if too much PID cap at PID_limiter;
+ 147              		.loc 1 38 5 is_stmt 1 view .LVU40
+ 148              		.loc 1 38 8 is_stmt 0 view .LVU41
+ 149 0086 F0EEC07A 		vabs.f32	s15, s0
+ 150              		.loc 1 38 7 view .LVU42
+ 151 008a F4EEC97A 		vcmpe.f32	s15, s18
+ 152 008e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 153 0092 06DD     		ble	.L1
+  39:Core/Src/pid.c ****         return (PID > 0) ? PID_limiter : -PID_limiter;
+ 154              		.loc 1 39 9 is_stmt 1 view .LVU43
+ 155              		.loc 1 39 40 is_stmt 0 view .LVU44
+ 156 0094 B5EEC00A 		vcmpe.f32	s0, #0
+ 157 0098 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 158 009c 1FDD     		ble	.L17
+ 159              	.LVL15:
+ 160              	.L9:
+ 161              		.loc 1 39 40 discriminator 4 view .LVU45
+ 162 009e B0EE490A 		vmov.f32	s0, s18
+ 163              	.LVL16:
+ 164              	.L1:
+  40:Core/Src/pid.c ****     }
+  41:Core/Src/pid.c ****     else{
+  42:Core/Src/pid.c ****         return PID;
+  43:Core/Src/pid.c ****     }
+  44:Core/Src/pid.c **** }
+ 165              		.loc 1 44 1 view .LVU46
+ 166 00a2 BDEC068B 		vldm	sp!, {d8-d10}
+ 167              	.LCFI2:
+ 168              		.cfi_remember_state
+ 169              		.cfi_restore 84
+ 170              		.cfi_restore 85
+ 171              		.cfi_restore 82
+ 172              		.cfi_restore 83
+ 173              		.cfi_restore 80
+ 174              		.cfi_restore 81
+ 175              		.cfi_def_cfa_offset 24
+ 176              	.LVL17:
+ 177              		.loc 1 44 1 view .LVU47
+ 178 00a6 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 179              	.LVL18:
+ 180              	.L15:
+ 181              	.LCFI3:
+ 182              		.cfi_restore_state
+  24:Core/Src/pid.c ****     }
+ 183              		.loc 1 24 47 discriminator 2 view .LVU48
+ 184 00a8 B1EE638A 		vneg.f32	s16, s7
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s 			page 5
+
+
+ 185              	.LVL19:
+  24:Core/Src/pid.c ****     }
+ 186              		.loc 1 24 47 discriminator 2 view .LVU49
+ 187 00ac D6E7     		b	.L4
+ 188              	.LVL20:
+ 189              	.L16:
+  30:Core/Src/pid.c ****     }
+ 190              		.loc 1 30 9 is_stmt 1 view .LVU50
+  30:Core/Src/pid.c ****     }
+ 191              		.loc 1 30 30 is_stmt 0 view .LVU51
+ 192 00ae 17EE900A 		vmov	r0, s15
+ 193              	.LVL21:
+  30:Core/Src/pid.c ****     }
+ 194              		.loc 1 30 30 view .LVU52
+ 195 00b2 FFF7FEFF 		bl	__aeabi_f2d
+ 196              	.LVL22:
+  30:Core/Src/pid.c ****     }
+ 197              		.loc 1 30 45 view .LVU53
+ 198 00b6 0CA3     		adr	r3, .L18
+ 199 00b8 D3E90023 		ldrd	r2, [r3]
+ 200 00bc FFF7FEFF 		bl	__aeabi_ddiv
+ 201              	.LVL23:
+ 202 00c0 0646     		mov	r6, r0
+ 203 00c2 0F46     		mov	r7, r1
+  30:Core/Src/pid.c ****     }
+ 204              		.loc 1 30 54 view .LVU54
+ 205 00c4 19EE900A 		vmov	r0, s19
+ 206 00c8 FFF7FEFF 		bl	__aeabi_f2d
+ 207              	.LVL24:
+ 208 00cc 3246     		mov	r2, r6
+ 209 00ce 3B46     		mov	r3, r7
+ 210 00d0 FFF7FEFF 		bl	__aeabi_dmul
+ 211              	.LVL25:
+  30:Core/Src/pid.c ****     }
+ 212              		.loc 1 30 20 view .LVU55
+ 213 00d4 FFF7FEFF 		bl	__aeabi_d2f
+ 214              	.LVL26:
+ 215 00d8 00EE100A 		vmov	s0, r0
+ 216              	.LVL27:
+  30:Core/Src/pid.c ****     }
+ 217              		.loc 1 30 20 view .LVU56
+ 218 00dc CBE7     		b	.L6
+ 219              	.LVL28:
+ 220              	.L17:
+  39:Core/Src/pid.c ****     }
+ 221              		.loc 1 39 40 discriminator 2 view .LVU57
+ 222 00de B1EE499A 		vneg.f32	s18, s18
+ 223              	.LVL29:
+  39:Core/Src/pid.c ****     }
+ 224              		.loc 1 39 40 discriminator 2 view .LVU58
+ 225 00e2 DCE7     		b	.L9
+ 226              	.L19:
+ 227 00e4 AFF30080 		.align	3
+ 228              	.L18:
+ 229 00e8 FCA9F1D2 		.word	-755914244
+ 230 00ec 4D62503F 		.word	1062232653
+ 231              		.cfi_endproc
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s 			page 6
+
+
+ 232              	.LFE137:
+ 234              		.section	.text.P_controller,"ax",%progbits
+ 235              		.align	1
+ 236              		.global	P_controller
+ 237              		.syntax unified
+ 238              		.thumb
+ 239              		.thumb_func
+ 241              	P_controller:
+ 242              	.LVL30:
+ 243              	.LFB138:
+  45:Core/Src/pid.c **** 
+  46:Core/Src/pid.c **** float P_controller(float desired, float current, float P_gain, float P_limiter){
+ 244              		.loc 1 46 80 is_stmt 1 view -0
+ 245              		.cfi_startproc
+ 246              		@ args = 0, pretend = 0, frame = 0
+ 247              		@ frame_needed = 0, uses_anonymous_args = 0
+ 248              		@ link register save eliminated.
+  47:Core/Src/pid.c ****     P_limiter = fabsf(P_limiter);
+ 249              		.loc 1 47 5 view .LVU60
+ 250              		.loc 1 47 15 is_stmt 0 view .LVU61
+ 251 0000 F0EEE11A 		vabs.f32	s3, s3
+ 252              	.LVL31:
+  48:Core/Src/pid.c ****     float Proportional = (desired - current) * P_gain;
+ 253              		.loc 1 48 5 is_stmt 1 view .LVU62
+ 254              		.loc 1 48 35 is_stmt 0 view .LVU63
+ 255 0004 30EE600A 		vsub.f32	s0, s0, s1
+ 256              	.LVL32:
+ 257              		.loc 1 48 11 view .LVU64
+ 258 0008 20EE010A 		vmul.f32	s0, s0, s2
+ 259              	.LVL33:
+  49:Core/Src/pid.c ****     if(fabsf(Proportional) > P_limiter){ //if too much PID cap at PID_limiter;
+ 260              		.loc 1 49 5 is_stmt 1 view .LVU65
+ 261              		.loc 1 49 8 is_stmt 0 view .LVU66
+ 262 000c F0EEC07A 		vabs.f32	s15, s0
+ 263              		.loc 1 49 7 view .LVU67
+ 264 0010 F4EEE17A 		vcmpe.f32	s15, s3
+ 265 0014 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 266 0018 06DD     		ble	.L20
+  50:Core/Src/pid.c ****         return (Proportional > 0) ? P_limiter : -P_limiter;
+ 267              		.loc 1 50 9 is_stmt 1 view .LVU68
+ 268              		.loc 1 50 47 is_stmt 0 view .LVU69
+ 269 001a B5EEC00A 		vcmpe.f32	s0, #0
+ 270 001e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 271 0022 02DD     		ble	.L25
+ 272              	.LVL34:
+ 273              	.L23:
+ 274              		.loc 1 50 47 discriminator 4 view .LVU70
+ 275 0024 B0EE610A 		vmov.f32	s0, s3
+ 276              	.LVL35:
+ 277              	.L20:
+  51:Core/Src/pid.c ****     }
+  52:Core/Src/pid.c ****     else{
+  53:Core/Src/pid.c ****         return Proportional;
+  54:Core/Src/pid.c ****     }
+  55:Core/Src/pid.c **** }
+ 278              		.loc 1 55 1 view .LVU71
+ 279 0028 7047     		bx	lr
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s 			page 7
+
+
+ 280              	.LVL36:
+ 281              	.L25:
+  50:Core/Src/pid.c ****         return (Proportional > 0) ? P_limiter : -P_limiter;
+ 282              		.loc 1 50 47 discriminator 2 view .LVU72
+ 283 002a F1EE611A 		vneg.f32	s3, s3
+ 284              	.LVL37:
+  50:Core/Src/pid.c ****         return (Proportional > 0) ? P_limiter : -P_limiter;
+ 285              		.loc 1 50 47 discriminator 2 view .LVU73
+ 286 002e F9E7     		b	.L23
+ 287              		.cfi_endproc
+ 288              	.LFE138:
+ 290              		.section	.text.Pitch_PID_init,"ax",%progbits
+ 291              		.align	1
+ 292              		.global	Pitch_PID_init
+ 293              		.syntax unified
+ 294              		.thumb
+ 295              		.thumb_func
+ 297              	Pitch_PID_init:
+ 298              	.LFB139:
+  56:Core/Src/pid.c **** 
+  57:Core/Src/pid.c **** void Pitch_PID_init(void){
+ 299              		.loc 1 57 26 is_stmt 1 view -0
+ 300              		.cfi_startproc
+ 301              		@ args = 0, pretend = 0, frame = 0
+ 302              		@ frame_needed = 0, uses_anonymous_args = 0
+ 303              		@ link register save eliminated.
+  58:Core/Src/pid.c ****     Pitch_PID.P_gain = PITCH_RATE_P_GAIN;
+ 304              		.loc 1 58 5 view .LVU75
+ 305              		.loc 1 58 22 is_stmt 0 view .LVU76
+ 306 0000 084B     		ldr	r3, .L27
+ 307 0002 094A     		ldr	r2, .L27+4
+ 308 0004 1A60     		str	r2, [r3]	@ float
+  59:Core/Src/pid.c ****     Pitch_PID.I_gain = PITCH_RATE_I_GAIN;
+ 309              		.loc 1 59 5 is_stmt 1 view .LVU77
+ 310              		.loc 1 59 22 is_stmt 0 view .LVU78
+ 311 0006 094A     		ldr	r2, .L27+8
+ 312 0008 5A60     		str	r2, [r3, #4]	@ float
+  60:Core/Src/pid.c ****     Pitch_PID.D_gain = PITCH_RATE_D_GAIN;
+ 313              		.loc 1 60 5 is_stmt 1 view .LVU79
+ 314              		.loc 1 60 22 is_stmt 0 view .LVU80
+ 315 000a 094A     		ldr	r2, .L27+12
+ 316 000c 9A60     		str	r2, [r3, #8]	@ float
+  61:Core/Src/pid.c ****     Pitch_PID.error_accumulate = 0;
+ 317              		.loc 1 61 5 is_stmt 1 view .LVU81
+ 318              		.loc 1 61 32 is_stmt 0 view .LVU82
+ 319 000e 0022     		movs	r2, #0
+ 320 0010 1A61     		str	r2, [r3, #16]	@ float
+  62:Core/Src/pid.c ****     Pitch_PID.prev_error = 0;
+ 321              		.loc 1 62 5 is_stmt 1 view .LVU83
+ 322              		.loc 1 62 26 is_stmt 0 view .LVU84
+ 323 0012 DA60     		str	r2, [r3, #12]	@ float
+  63:Core/Src/pid.c ****     prev_pitch_rate = 0;
+ 324              		.loc 1 63 5 is_stmt 1 view .LVU85
+ 325              		.loc 1 63 21 is_stmt 0 view .LVU86
+ 326 0014 074B     		ldr	r3, .L27+16
+ 327 0016 1A60     		str	r2, [r3]	@ float
+  64:Core/Src/pid.c ****     memset(PID_Output_Normalized, 0, sizeof(PID_Output_Normalized));
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s 			page 8
+
+
+ 328              		.loc 1 64 5 is_stmt 1 view .LVU87
+ 329 0018 074B     		ldr	r3, .L27+20
+ 330 001a 0022     		movs	r2, #0
+ 331 001c 1A60     		str	r2, [r3]
+ 332 001e 5A60     		str	r2, [r3, #4]
+ 333 0020 9A60     		str	r2, [r3, #8]
+  65:Core/Src/pid.c **** }
+ 334              		.loc 1 65 1 is_stmt 0 view .LVU88
+ 335 0022 7047     		bx	lr
+ 336              	.L28:
+ 337              		.align	2
+ 338              	.L27:
+ 339 0024 00000000 		.word	.LANCHOR0
+ 340 0028 A69BC43B 		.word	1002740646
+ 341 002c 8FC2F53C 		.word	1022739087
+ 342 0030 17B7D138 		.word	953267991
+ 343 0034 00000000 		.word	.LANCHOR1
+ 344 0038 00000000 		.word	.LANCHOR2
+ 345              		.cfi_endproc
+ 346              	.LFE139:
+ 348              		.section	.text.Pitch_PID_loop,"ax",%progbits
+ 349              		.align	1
+ 350              		.global	Pitch_PID_loop
+ 351              		.syntax unified
+ 352              		.thumb
+ 353              		.thumb_func
+ 355              	Pitch_PID_loop:
+ 356              	.LVL38:
+ 357              	.LFB140:
+  66:Core/Src/pid.c **** 
+  67:Core/Src/pid.c **** void Pitch_PID_loop(float desired_pitch, float current_pitch){ //output normalized actuator output 
+ 358              		.loc 1 67 62 is_stmt 1 view -0
+ 359              		.cfi_startproc
+ 360              		@ args = 0, pretend = 0, frame = 0
+ 361              		@ frame_needed = 0, uses_anonymous_args = 0
+ 362              		.loc 1 67 62 is_stmt 0 view .LVU90
+ 363 0000 08B5     		push	{r3, lr}
+ 364              	.LCFI4:
+ 365              		.cfi_def_cfa_offset 8
+ 366              		.cfi_offset 3, -8
+ 367              		.cfi_offset 14, -4
+  68:Core/Src/pid.c ****     float desired_rotation_rate = P_controller(desired_pitch, current_pitch, PITCH_P_GAIN, PITCH_P_
+ 368              		.loc 1 68 5 is_stmt 1 view .LVU91
+ 369              		.loc 1 68 35 is_stmt 0 view .LVU92
+ 370 0002 DFED121A 		vldr.32	s3, .L31
+ 371 0006 B7EE081A 		vmov.f32	s2, #1.5e+0
+ 372 000a FFF7FEFF 		bl	P_controller
+ 373              	.LVL39:
+  69:Core/Src/pid.c **** 
+  70:Core/Src/pid.c ****     float current_pitch_rate = Attitude_AHRS.PITCH_Gyro; //degree per second
+ 374              		.loc 1 70 5 is_stmt 1 view .LVU93
+ 375              		.loc 1 70 11 is_stmt 0 view .LVU94
+ 376 000e 104B     		ldr	r3, .L31+4
+ 377 0010 D3ED070A 		vldr.32	s1, [r3, #28]
+ 378              	.LVL40:
+  71:Core/Src/pid.c ****     // current_pitch_rate = (current_pitch_rate - prev_pitch_rate) * 0.2 + prev_pitch_rate; //spike
+  72:Core/Src/pid.c ****     prev_pitch_rate = current_pitch_rate;
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s 			page 9
+
+
+ 379              		.loc 1 72 5 is_stmt 1 view .LVU95
+ 380              		.loc 1 72 21 is_stmt 0 view .LVU96
+ 381 0014 0F4B     		ldr	r3, .L31+8
+ 382 0016 C3ED000A 		vstr.32	s1, [r3]
+  73:Core/Src/pid.c **** 
+  74:Core/Src/pid.c ****     PID_Output_Normalized[1] = GP_PID_with_clamps(
+ 383              		.loc 1 74 5 is_stmt 1 view .LVU97
+ 384              		.loc 1 74 32 is_stmt 0 view .LVU98
+ 385 001a 0F48     		ldr	r0, .L31+12
+ 386 001c B7EE084A 		vmov.f32	s8, #1.5e+0
+ 387 0020 F5EE003A 		vmov.f32	s7, #2.5e-1
+ 388 0024 B1EE043A 		vmov.f32	s6, #5.0e+0
+ 389 0028 00F11001 		add	r1, r0, #16
+ 390 002c 0C30     		adds	r0, r0, #12
+ 391 002e DFED0B2A 		vldr.32	s5, .L31+16
+ 392 0032 9FED0B2A 		vldr.32	s4, .L31+20
+ 393 0036 DFED0B1A 		vldr.32	s3, .L31+24
+ 394 003a 0B4B     		ldr	r3, .L31+28
+ 395 003c 93ED001A 		vldr.32	s2, [r3]
+ 396 0040 FFF7FEFF 		bl	GP_PID_with_clamps
+ 397              	.LVL41:
+ 398              		.loc 1 74 30 view .LVU99
+ 399 0044 094B     		ldr	r3, .L31+32
+ 400 0046 83ED010A 		vstr.32	s0, [r3, #4]
+  75:Core/Src/pid.c ****                                 desired_rotation_rate, 
+  76:Core/Src/pid.c ****                                 current_pitch_rate, 
+  77:Core/Src/pid.c ****                                 MPU6050_timestep, 
+  78:Core/Src/pid.c ****                                 PITCH_RATE_P_GAIN, 
+  79:Core/Src/pid.c ****                                 PITCH_RATE_I_GAIN, 
+  80:Core/Src/pid.c ****                                 PITCH_RATE_D_GAIN, 
+  81:Core/Src/pid.c ****                                 &Pitch_PID.prev_error, 
+  82:Core/Src/pid.c ****                                 &Pitch_PID.error_accumulate, 
+  83:Core/Src/pid.c ****                                 PITCH_RATE_I_ERROR_GATE, 
+  84:Core/Src/pid.c ****                                 PITCH_RATE_I_MAX, 
+  85:Core/Src/pid.c ****                                 PITCH_RATE_PID_MAX);
+  86:Core/Src/pid.c **** }
+ 401              		.loc 1 86 1 view .LVU100
+ 402 004a 08BD     		pop	{r3, pc}
+ 403              	.L32:
+ 404              		.align	2
+ 405              	.L31:
+ 406 004c 00001643 		.word	1125515264
+ 407 0050 00000000 		.word	Attitude_AHRS
+ 408 0054 00000000 		.word	.LANCHOR1
+ 409 0058 00000000 		.word	.LANCHOR0
+ 410 005c 17B7D138 		.word	953267991
+ 411 0060 8FC2F53C 		.word	1022739087
+ 412 0064 A69BC43B 		.word	1002740646
+ 413 0068 00000000 		.word	MPU6050_timestep
+ 414 006c 00000000 		.word	.LANCHOR2
+ 415              		.cfi_endproc
+ 416              	.LFE140:
+ 418              		.global	prev_pitch_rate
+ 419              		.global	PID_Output_Normalized
+ 420              		.global	Pitch_PID
+ 421              		.section	.bss.PID_Output_Normalized,"aw",%nobits
+ 422              		.align	2
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s 			page 10
+
+
+ 423              		.set	.LANCHOR2,. + 0
+ 426              	PID_Output_Normalized:
+ 427 0000 00000000 		.space	12
+ 427      00000000 
+ 427      00000000 
+ 428              		.section	.bss.Pitch_PID,"aw",%nobits
+ 429              		.align	2
+ 430              		.set	.LANCHOR0,. + 0
+ 433              	Pitch_PID:
+ 434 0000 00000000 		.space	20
+ 434      00000000 
+ 434      00000000 
+ 434      00000000 
+ 434      00000000 
+ 435              		.section	.bss.prev_pitch_rate,"aw",%nobits
+ 436              		.align	2
+ 437              		.set	.LANCHOR1,. + 0
+ 440              	prev_pitch_rate:
+ 441 0000 00000000 		.space	4
+ 442              		.text
+ 443              	.Letext0:
+ 444              		.file 2 "Core/Inc/pid.h"
+ 445              		.file 3 "Core/Inc/mpu6050.h"
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s 			page 11
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 pid.c
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:24     .text.GP_PID_with_clamps:00000000 $t
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:30     .text.GP_PID_with_clamps:00000000 GP_PID_with_clamps
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:229    .text.GP_PID_with_clamps:000000e8 $d
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:235    .text.P_controller:00000000 $t
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:241    .text.P_controller:00000000 P_controller
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:291    .text.Pitch_PID_init:00000000 $t
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:297    .text.Pitch_PID_init:00000000 Pitch_PID_init
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:339    .text.Pitch_PID_init:00000024 $d
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:349    .text.Pitch_PID_loop:00000000 $t
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:355    .text.Pitch_PID_loop:00000000 Pitch_PID_loop
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:406    .text.Pitch_PID_loop:0000004c $d
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:440    .bss.prev_pitch_rate:00000000 prev_pitch_rate
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:426    .bss.PID_Output_Normalized:00000000 PID_Output_Normalized
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:433    .bss.Pitch_PID:00000000 Pitch_PID
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:422    .bss.PID_Output_Normalized:00000000 $d
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:429    .bss.Pitch_PID:00000000 $d
+C:\Users\TPHP\AppData\Local\Temp\ccDNGJ8n.s:436    .bss.prev_pitch_rate:00000000 $d
+
+UNDEFINED SYMBOLS
+__aeabi_f2d
+__aeabi_ddiv
+__aeabi_dmul
+__aeabi_d2f
+Attitude_AHRS
+MPU6050_timestep

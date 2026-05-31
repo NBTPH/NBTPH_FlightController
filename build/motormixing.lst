@@ -1,0 +1,391 @@
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccLlyvvF.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"motormixing.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.text.set_motor_mixing_stabilized_mode,"ax",%progbits
+  20              		.align	1
+  21              		.global	set_motor_mixing_stabilized_mode
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	set_motor_mixing_stabilized_mode:
+  27              	.LFB137:
+  28              		.file 1 "Core/Src/motormixing.c"
+   1:Core/Src/motormixing.c **** #include "motormixing.h"
+   2:Core/Src/motormixing.c **** 
+   3:Core/Src/motormixing.c **** extern float PID_Output_Normalized[3];
+   4:Core/Src/motormixing.c **** extern uint16_t INPUT_CAPTURE_VALUE[8];
+   5:Core/Src/motormixing.c **** extern float MOTOR_OUTPUT_VALUE[4];
+   6:Core/Src/motormixing.c **** 
+   7:Core/Src/motormixing.c **** void set_motor_mixing_stabilized_mode(){
+  29              		.loc 1 7 40 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33 0000 08B5     		push	{r3, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 3, -8
+  37              		.cfi_offset 14, -4
+   8:Core/Src/motormixing.c ****     //calculate throttle output ranges from 0 to 1500
+   9:Core/Src/motormixing.c ****     float motor_throttle_value = map((float)INPUT_CAPTURE_VALUE[2], 5000, 10000, 0, (float)(MOTOR_P
+  38              		.loc 1 9 5 view .LVU1
+  39              		.loc 1 9 64 is_stmt 0 view .LVU2
+  40 0002 4F4B     		ldr	r3, .L27
+  41 0004 9B88     		ldrh	r3, [r3, #4]
+  42 0006 00EE103A 		vmov	s0, r3	@ int
+  43              		.loc 1 9 34 view .LVU3
+  44 000a 9FED4E2A 		vldr.32	s4, .L27+4
+  45 000e DFED4E1A 		vldr.32	s3, .L27+8
+  46 0012 9FED4E1A 		vldr.32	s2, .L27+12
+  47 0016 DFED4E0A 		vldr.32	s1, .L27+16
+  48 001a B8EE400A 		vcvt.f32.u32	s0, s0
+  49 001e FFF7FEFF 		bl	map
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccLlyvvF.s 			page 2
+
+
+  50              	.LVL0:
+  10:Core/Src/motormixing.c ****     if(motor_throttle_value < MOTOR_PMW_ARM){
+  51              		.loc 1 10 5 is_stmt 1 view .LVU4
+  52              		.loc 1 10 7 is_stmt 0 view .LVU5
+  53 0022 DFED4C7A 		vldr.32	s15, .L27+20
+  54 0026 B4EEE70A 		vcmpe.f32	s0, s15
+  55 002a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  56 002e 01D5     		bpl	.L2
+  11:Core/Src/motormixing.c ****         motor_throttle_value = MOTOR_PMW_ARM;
+  57              		.loc 1 11 30 view .LVU6
+  58 0030 B0EE670A 		vmov.f32	s0, s15
+  59              	.LVL1:
+  60              	.L2:
+  12:Core/Src/motormixing.c ****     }
+  13:Core/Src/motormixing.c **** 
+  14:Core/Src/motormixing.c ****     //mixing throttle value with normalized PID
+  15:Core/Src/motormixing.c ****     float Pitch_PID_to_PWM = PID_Output_Normalized[1] * MOTOR_PMW_MAX * 0.25;
+  61              		.loc 1 15 5 is_stmt 1 view .LVU7
+  62              		.loc 1 15 51 is_stmt 0 view .LVU8
+  63 0034 484B     		ldr	r3, .L27+24
+  64 0036 D3ED017A 		vldr.32	s15, [r3, #4]
+  65              		.loc 1 15 55 view .LVU9
+  66 003a 9FED487A 		vldr.32	s14, .L27+28
+  67 003e 67EE877A 		vmul.f32	s15, s15, s14
+  68              		.loc 1 15 11 view .LVU10
+  69 0042 B5EE007A 		vmov.f32	s14, #2.5e-1
+  70 0046 67EE877A 		vmul.f32	s15, s15, s14
+  71              	.LVL2:
+  16:Core/Src/motormixing.c ****     MOTOR_OUTPUT_VALUE[0] = motor_throttle_value + Pitch_PID_to_PWM; //top left
+  72              		.loc 1 16 5 is_stmt 1 view .LVU11
+  73              		.loc 1 16 50 is_stmt 0 view .LVU12
+  74 004a 70EE276A 		vadd.f32	s13, s0, s15
+  75              		.loc 1 16 27 view .LVU13
+  76 004e 444B     		ldr	r3, .L27+32
+  77 0050 C3ED006A 		vstr.32	s13, [r3]
+  17:Core/Src/motormixing.c ****     MOTOR_OUTPUT_VALUE[1] = motor_throttle_value + Pitch_PID_to_PWM; //top right
+  78              		.loc 1 17 5 is_stmt 1 view .LVU14
+  79              		.loc 1 17 27 is_stmt 0 view .LVU15
+  80 0054 C3ED016A 		vstr.32	s13, [r3, #4]
+  18:Core/Src/motormixing.c ****     MOTOR_OUTPUT_VALUE[2] = motor_throttle_value - Pitch_PID_to_PWM; //bottom left
+  81              		.loc 1 18 5 is_stmt 1 view .LVU16
+  82              		.loc 1 18 50 is_stmt 0 view .LVU17
+  83 0058 30EE670A 		vsub.f32	s0, s0, s15
+  84              	.LVL3:
+  85              		.loc 1 18 27 view .LVU18
+  86 005c 83ED020A 		vstr.32	s0, [r3, #8]
+  19:Core/Src/motormixing.c ****     MOTOR_OUTPUT_VALUE[3] = motor_throttle_value - Pitch_PID_to_PWM; //bottom right
+  87              		.loc 1 19 5 is_stmt 1 view .LVU19
+  88              		.loc 1 19 27 is_stmt 0 view .LVU20
+  89 0060 83ED030A 		vstr.32	s0, [r3, #12]
+  20:Core/Src/motormixing.c **** 
+  21:Core/Src/motormixing.c ****     //scale compression
+  22:Core/Src/motormixing.c ****     float min_val = MOTOR_OUTPUT_VALUE[0];
+  90              		.loc 1 22 5 is_stmt 1 view .LVU21
+  91              	.LVL4:
+  23:Core/Src/motormixing.c ****     float max_val = MOTOR_OUTPUT_VALUE[0];
+  92              		.loc 1 23 5 view .LVU22
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccLlyvvF.s 			page 3
+
+
+  24:Core/Src/motormixing.c ****     for (int i = 1; i < 4; i++) {
+  93              		.loc 1 24 5 view .LVU23
+  94              	.LBB2:
+  95              		.loc 1 24 10 view .LVU24
+  96              		.loc 1 24 10 is_stmt 0 view .LVU25
+  97              	.LBE2:
+  23:Core/Src/motormixing.c ****     float max_val = MOTOR_OUTPUT_VALUE[0];
+  98              		.loc 1 23 11 view .LVU26
+  99 0064 B0EE667A 		vmov.f32	s14, s13
+ 100              	.LBB3:
+ 101              		.loc 1 24 14 view .LVU27
+ 102 0068 0123     		movs	r3, #1
+ 103              		.loc 1 24 5 view .LVU28
+ 104 006a 00E0     		b	.L3
+ 105              	.LVL5:
+ 106              	.L5:
+ 107              		.loc 1 24 28 is_stmt 1 discriminator 2 view .LVU29
+ 108              		.loc 1 24 29 is_stmt 0 discriminator 2 view .LVU30
+ 109 006c 0133     		adds	r3, r3, #1
+ 110              	.LVL6:
+ 111              	.L3:
+ 112              		.loc 1 24 21 is_stmt 1 discriminator 1 view .LVU31
+ 113              		.loc 1 24 5 is_stmt 0 discriminator 1 view .LVU32
+ 114 006e 032B     		cmp	r3, #3
+ 115 0070 13DC     		bgt	.L25
+  25:Core/Src/motormixing.c ****         if (MOTOR_OUTPUT_VALUE[i] < min_val) min_val = MOTOR_OUTPUT_VALUE[i];
+ 116              		.loc 1 25 9 is_stmt 1 view .LVU33
+ 117              		.loc 1 25 31 is_stmt 0 view .LVU34
+ 118 0072 3B4A     		ldr	r2, .L27+32
+ 119 0074 02EB8302 		add	r2, r2, r3, lsl #2
+ 120 0078 D2ED007A 		vldr.32	s15, [r2]
+ 121              		.loc 1 25 12 view .LVU35
+ 122 007c F4EEE67A 		vcmpe.f32	s15, s13
+ 123 0080 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 124 0084 01D5     		bpl	.L4
+ 125              		.loc 1 25 54 view .LVU36
+ 126 0086 F0EE676A 		vmov.f32	s13, s15
+ 127              	.LVL7:
+ 128              	.L4:
+  26:Core/Src/motormixing.c ****         if (MOTOR_OUTPUT_VALUE[i] > max_val) max_val = MOTOR_OUTPUT_VALUE[i];
+ 129              		.loc 1 26 9 is_stmt 1 view .LVU37
+ 130              		.loc 1 26 12 is_stmt 0 view .LVU38
+ 131 008a F4EEC77A 		vcmpe.f32	s15, s14
+ 132 008e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 133 0092 EBDD     		ble	.L5
+ 134              		.loc 1 26 54 view .LVU39
+ 135 0094 B0EE677A 		vmov.f32	s14, s15
+ 136              	.LVL8:
+ 137              		.loc 1 26 54 view .LVU40
+ 138 0098 E8E7     		b	.L5
+ 139              	.LVL9:
+ 140              	.L25:
+ 141              		.loc 1 26 54 view .LVU41
+ 142              	.LBE3:
+  27:Core/Src/motormixing.c ****     }
+  28:Core/Src/motormixing.c **** 
+  29:Core/Src/motormixing.c ****     float compress_factor = 0.0f; // 0=no compression, 1=full rescale
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccLlyvvF.s 			page 4
+
+
+ 143              		.loc 1 29 5 is_stmt 1 view .LVU42
+  30:Core/Src/motormixing.c **** 
+  31:Core/Src/motormixing.c ****     if (min_val < MOTOR_PMW_ARM || max_val > MOTOR_PMW_MAX) {
+ 144              		.loc 1 31 5 view .LVU43
+ 145              		.loc 1 31 8 is_stmt 0 view .LVU44
+ 146 009a DFED2E7A 		vldr.32	s15, .L27+20
+ 147 009e F4EEE76A 		vcmpe.f32	s13, s15
+ 148 00a2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 149 00a6 06D4     		bmi	.L7
+ 150              		.loc 1 31 33 discriminator 1 view .LVU45
+ 151 00a8 DFED2C7A 		vldr.32	s15, .L27+28
+ 152              	.LVL10:
+ 153              		.loc 1 31 33 discriminator 1 view .LVU46
+ 154 00ac B4EEE77A 		vcmpe.f32	s14, s15
+ 155 00b0 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 156 00b4 1FDD     		ble	.L8
+ 157              	.LVL11:
+ 158              	.L7:
+ 159              	.LBB4:
+  32:Core/Src/motormixing.c ****         float range_in  = max_val - min_val;
+ 160              		.loc 1 32 9 is_stmt 1 view .LVU47
+ 161              		.loc 1 32 15 is_stmt 0 view .LVU48
+ 162 00b6 37EE667A 		vsub.f32	s14, s14, s13
+ 163              	.LVL12:
+  33:Core/Src/motormixing.c ****         float range_out = (float)(MOTOR_PMW_MAX - MOTOR_PMW_ARM);
+ 164              		.loc 1 33 9 is_stmt 1 view .LVU49
+  34:Core/Src/motormixing.c ****         float scale     = range_out / range_in;
+ 165              		.loc 1 34 9 view .LVU50
+ 166              		.loc 1 34 15 is_stmt 0 view .LVU51
+ 167 00ba DFED2A7A 		vldr.32	s15, .L27+36
+ 168 00be C7EE875A 		vdiv.f32	s11, s15, s14
+ 169              	.LVL13:
+  35:Core/Src/motormixing.c **** 
+  36:Core/Src/motormixing.c ****         for (int i = 0; i < 4; i++) {
+ 170              		.loc 1 36 9 is_stmt 1 view .LVU52
+ 171              	.LBB5:
+ 172              		.loc 1 36 14 view .LVU53
+ 173              		.loc 1 36 18 is_stmt 0 view .LVU54
+ 174 00c2 0022     		movs	r2, #0
+ 175              		.loc 1 36 9 view .LVU55
+ 176 00c4 15E0     		b	.L10
+ 177              	.LVL14:
+ 178              	.L11:
+ 179              	.LBB6:
+  37:Core/Src/motormixing.c ****             float fully_scaled = MOTOR_PMW_ARM + (MOTOR_OUTPUT_VALUE[i] - min_val) * scale;
+ 180              		.loc 1 37 13 is_stmt 1 discriminator 3 view .LVU56
+ 181              		.loc 1 37 69 is_stmt 0 discriminator 3 view .LVU57
+ 182 00c6 264B     		ldr	r3, .L27+32
+ 183 00c8 03EB8203 		add	r3, r3, r2, lsl #2
+ 184 00cc 93ED007A 		vldr.32	s14, [r3]
+ 185              		.loc 1 37 73 discriminator 3 view .LVU58
+ 186 00d0 77EE667A 		vsub.f32	s15, s14, s13
+ 187              		.loc 1 37 84 discriminator 3 view .LVU59
+ 188 00d4 67EEA57A 		vmul.f32	s15, s15, s11
+ 189              		.loc 1 37 19 discriminator 3 view .LVU60
+ 190 00d8 9FED1E6A 		vldr.32	s12, .L27+20
+ 191 00dc 77EE867A 		vadd.f32	s15, s15, s12
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccLlyvvF.s 			page 5
+
+
+ 192              	.LVL15:
+  38:Core/Src/motormixing.c ****             MOTOR_OUTPUT_VALUE[i] = (1.0f - compress_factor) * MOTOR_OUTPUT_VALUE[i]
+ 193              		.loc 1 38 13 is_stmt 1 discriminator 3 view .LVU61
+  39:Core/Src/motormixing.c ****                                 + compress_factor * fully_scaled;
+ 194              		.loc 1 39 51 is_stmt 0 discriminator 3 view .LVU62
+ 195 00e0 9FED196A 		vldr.32	s12, .L27+8
+ 196 00e4 67EE867A 		vmul.f32	s15, s15, s12
+ 197              	.LVL16:
+ 198              		.loc 1 39 33 discriminator 3 view .LVU63
+ 199 00e8 77EE277A 		vadd.f32	s15, s14, s15
+  38:Core/Src/motormixing.c ****             MOTOR_OUTPUT_VALUE[i] = (1.0f - compress_factor) * MOTOR_OUTPUT_VALUE[i]
+ 200              		.loc 1 38 35 discriminator 3 view .LVU64
+ 201 00ec C3ED007A 		vstr.32	s15, [r3]
+ 202              	.LBE6:
+  36:Core/Src/motormixing.c ****             float fully_scaled = MOTOR_PMW_ARM + (MOTOR_OUTPUT_VALUE[i] - min_val) * scale;
+ 203              		.loc 1 36 32 is_stmt 1 discriminator 3 view .LVU65
+  36:Core/Src/motormixing.c ****             float fully_scaled = MOTOR_PMW_ARM + (MOTOR_OUTPUT_VALUE[i] - min_val) * scale;
+ 204              		.loc 1 36 33 is_stmt 0 discriminator 3 view .LVU66
+ 205 00f0 0132     		adds	r2, r2, #1
+ 206              	.LVL17:
+ 207              	.L10:
+  36:Core/Src/motormixing.c ****             float fully_scaled = MOTOR_PMW_ARM + (MOTOR_OUTPUT_VALUE[i] - min_val) * scale;
+ 208              		.loc 1 36 25 is_stmt 1 discriminator 1 view .LVU67
+  36:Core/Src/motormixing.c ****             float fully_scaled = MOTOR_PMW_ARM + (MOTOR_OUTPUT_VALUE[i] - min_val) * scale;
+ 209              		.loc 1 36 9 is_stmt 0 discriminator 1 view .LVU68
+ 210 00f2 032A     		cmp	r2, #3
+ 211 00f4 E7DD     		ble	.L11
+ 212              	.LVL18:
+ 213              	.L8:
+  36:Core/Src/motormixing.c ****             float fully_scaled = MOTOR_PMW_ARM + (MOTOR_OUTPUT_VALUE[i] - min_val) * scale;
+ 214              		.loc 1 36 18 discriminator 1 view .LVU69
+ 215 00f6 0023     		movs	r3, #0
+ 216 00f8 0CE0     		b	.L12
+ 217              	.LVL19:
+ 218              	.L23:
+  36:Core/Src/motormixing.c ****             float fully_scaled = MOTOR_PMW_ARM + (MOTOR_OUTPUT_VALUE[i] - min_val) * scale;
+ 219              		.loc 1 36 18 discriminator 1 view .LVU70
+ 220              	.LBE5:
+ 221              	.LBE4:
+ 222              	.LBB7:
+  40:Core/Src/motormixing.c ****         }
+  41:Core/Src/motormixing.c ****     }
+  42:Core/Src/motormixing.c **** 
+  43:Core/Src/motormixing.c ****     //final clamping
+  44:Core/Src/motormixing.c ****     for(int i = 0; i < 4; i++){
+  45:Core/Src/motormixing.c ****         if(MOTOR_OUTPUT_VALUE[i] < MOTOR_PMW_ARM){
+  46:Core/Src/motormixing.c ****             MOTOR_OUTPUT_VALUE[i] = MOTOR_PMW_ARM;
+  47:Core/Src/motormixing.c ****         }
+  48:Core/Src/motormixing.c ****         else if(MOTOR_OUTPUT_VALUE[i] > MOTOR_PMW_MAX){
+ 223              		.loc 1 48 14 is_stmt 1 view .LVU71
+ 224              		.loc 1 48 16 is_stmt 0 view .LVU72
+ 225 00fa 9FED187A 		vldr.32	s14, .L27+28
+ 226              	.LVL20:
+ 227              		.loc 1 48 16 view .LVU73
+ 228 00fe F4EEC77A 		vcmpe.f32	s15, s14
+ 229 0102 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 230 0106 04DD     		ble	.L15
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccLlyvvF.s 			page 6
+
+
+  49:Core/Src/motormixing.c ****             MOTOR_OUTPUT_VALUE[i] = MOTOR_PMW_MAX;
+ 231              		.loc 1 49 13 is_stmt 1 view .LVU74
+ 232              		.loc 1 49 35 is_stmt 0 view .LVU75
+ 233 0108 154A     		ldr	r2, .L27+32
+ 234 010a 02EB8302 		add	r2, r2, r3, lsl #2
+ 235 010e 82ED007A 		vstr.32	s14, [r2]
+ 236              	.LVL21:
+ 237              	.L15:
+  44:Core/Src/motormixing.c ****         if(MOTOR_OUTPUT_VALUE[i] < MOTOR_PMW_ARM){
+ 238              		.loc 1 44 27 is_stmt 1 discriminator 2 view .LVU76
+  44:Core/Src/motormixing.c ****         if(MOTOR_OUTPUT_VALUE[i] < MOTOR_PMW_ARM){
+ 239              		.loc 1 44 28 is_stmt 0 discriminator 2 view .LVU77
+ 240 0112 0133     		adds	r3, r3, #1
+ 241              	.LVL22:
+ 242              	.L12:
+  44:Core/Src/motormixing.c ****         if(MOTOR_OUTPUT_VALUE[i] < MOTOR_PMW_ARM){
+ 243              		.loc 1 44 20 is_stmt 1 discriminator 1 view .LVU78
+  44:Core/Src/motormixing.c ****         if(MOTOR_OUTPUT_VALUE[i] < MOTOR_PMW_ARM){
+ 244              		.loc 1 44 5 is_stmt 0 discriminator 1 view .LVU79
+ 245 0114 032B     		cmp	r3, #3
+ 246 0116 11DC     		bgt	.L26
+  45:Core/Src/motormixing.c ****             MOTOR_OUTPUT_VALUE[i] = MOTOR_PMW_ARM;
+ 247              		.loc 1 45 9 is_stmt 1 view .LVU80
+  45:Core/Src/motormixing.c ****             MOTOR_OUTPUT_VALUE[i] = MOTOR_PMW_ARM;
+ 248              		.loc 1 45 30 is_stmt 0 view .LVU81
+ 249 0118 114A     		ldr	r2, .L27+32
+ 250 011a 02EB8302 		add	r2, r2, r3, lsl #2
+ 251 011e D2ED007A 		vldr.32	s15, [r2]
+  45:Core/Src/motormixing.c ****             MOTOR_OUTPUT_VALUE[i] = MOTOR_PMW_ARM;
+ 252              		.loc 1 45 11 view .LVU82
+ 253 0122 9FED0C7A 		vldr.32	s14, .L27+20
+ 254 0126 F4EEC77A 		vcmpe.f32	s15, s14
+ 255 012a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 256 012e E4D5     		bpl	.L23
+  46:Core/Src/motormixing.c ****         }
+ 257              		.loc 1 46 13 is_stmt 1 view .LVU83
+  46:Core/Src/motormixing.c ****         }
+ 258              		.loc 1 46 35 is_stmt 0 view .LVU84
+ 259 0130 0B4A     		ldr	r2, .L27+32
+ 260 0132 02EB8302 		add	r2, r2, r3, lsl #2
+ 261 0136 82ED007A 		vstr.32	s14, [r2]
+ 262 013a EAE7     		b	.L15
+ 263              	.L26:
+ 264              	.LBE7:
+  50:Core/Src/motormixing.c ****         }
+  51:Core/Src/motormixing.c ****     }
+  52:Core/Src/motormixing.c **** }...
+ 265              		.loc 1 52 1 view .LVU85
+ 266 013c 08BD     		pop	{r3, pc}
+ 267              	.LVL23:
+ 268              	.L28:
+ 269              		.loc 1 52 1 view .LVU86
+ 270 013e 00BF     		.align	2
+ 271              	.L27:
+ 272 0140 00000000 		.word	INPUT_CAPTURE_VALUE
+ 273 0144 0068BB44 		.word	1153132544
+ 274 0148 00000000 		.word	0
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccLlyvvF.s 			page 7
+
+
+ 275 014c 00401C46 		.word	1176256512
+ 276 0150 00409C45 		.word	1167867904
+ 277 0154 00004842 		.word	1112014848
+ 278 0158 00000000 		.word	PID_Output_Normalized
+ 279 015c 00E0F944 		.word	1157226496
+ 280 0160 00000000 		.word	MOTOR_OUTPUT_VALUE
+ 281 0164 00A0F344 		.word	1156816896
+ 282              		.cfi_endproc
+ 283              	.LFE137:
+ 285              		.text
+ 286              	.Letext0:
+ 287              		.file 2 "d:\\bkstuff\\arduiiiiiiiiiiiiiiiiino\\stm32\\programs\\gcc-arm-none-eabi-10.3-2021.10\\ar
+ 288              		.file 3 "d:\\bkstuff\\arduiiiiiiiiiiiiiiiiino\\stm32\\programs\\gcc-arm-none-eabi-10.3-2021.10\\ar
+ 289              		.file 4 "Core/Inc/main.h"
+ARM GAS  C:\Users\TPHP\AppData\Local\Temp\ccLlyvvF.s 			page 8
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 motormixing.c
+C:\Users\TPHP\AppData\Local\Temp\ccLlyvvF.s:20     .text.set_motor_mixing_stabilized_mode:00000000 $t
+C:\Users\TPHP\AppData\Local\Temp\ccLlyvvF.s:26     .text.set_motor_mixing_stabilized_mode:00000000 set_motor_mixing_stabilized_mode
+C:\Users\TPHP\AppData\Local\Temp\ccLlyvvF.s:272    .text.set_motor_mixing_stabilized_mode:00000140 $d
+
+UNDEFINED SYMBOLS
+map
+INPUT_CAPTURE_VALUE
+PID_Output_Normalized
+MOTOR_OUTPUT_VALUE
